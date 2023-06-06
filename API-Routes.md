@@ -1,3 +1,3 @@
-# Public Routes
+## Public Routes
 
-# Restricted Routes
+## Restricted Routes
