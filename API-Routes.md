@@ -7,6 +7,8 @@ Restricted routes are routes that need... fill in this part
 ## [Certification](https://github.com/Trove-Ethics-Alliance/API/blob/master/Routes/Restricted/Certification.js)
 
 ### [POST Method](https://github.com/Trove-Ethics-Alliance/API/blob/3b9b456a7e12ed5bc0564108ec29e91bf4c921e3/Routes/Restricted/Certification.js#L13)
+| To Register a new Certificate as a document in the MongoDB Database. |
+| :--: |
 <details>
 
 **Full Section Code**
@@ -102,8 +104,11 @@ This last snippet awaits for the newCertificate to save `await newCertificate.sa
 </details>
 
 ### [GET Method](https://github.com/Trove-Ethics-Alliance/API/blob/3b9b456a7e12ed5bc0564108ec29e91bf4c921e3/Routes/Restricted/Certification.js#L43)
+| To find a Certificate Document in the MongoDB Database |
+| :--: |
 <details>
 
+**Full Section Code**
 ```javascript
 // Find certificate document.
 router.get('/certificate/guild', authJWT, async (req, res) => {
@@ -144,9 +149,61 @@ router.get('/certificate/guild', authJWT, async (req, res) => {
     }
 });
 ```
+***
+**Explanation and Breakdown of Section Code**
+```javascript
+        const documentID = req.query.id;
+        const clubName = req.query.name;
+        const clubDiscordID = req.query.discord;
+```
+Assigning variables `documentID`, `clubName`, `clubDiscordID` from request query `req.query` `id` `name` `discord`.
+***
+```javascript
+        // Check if at least query parameter is present.
+        if (!documentID && !clubDiscordID && !clubName) return res.status(400).json({ message: 'Missing query parameters' });
+```
+This checks if one of the variables assigned above is present `if (!documentID && !clubDiscordID && !clubName)` and if all of the variables are not present AKA `undefined`, it would return the error Missing query `return res.status(400).json({ message: 'Missing query parameters' });`
+***
+```javascript
+        // This search with OR statement will try to find one document that matches the criteria.
+        const mongoOptions = {
+            $or: [
+            ]
+        };
+```
+`mongoOptions` is created for searches with OR statment to try to find one document that matches the crtieria.
+***
+```javascript
+        // Fill mongoOptions OR array with available options.
+        if (documentID) mongoOptions.$or.push({ _id: documentID });
+        if (clubName) mongoOptions.$or.push({ name: { $regex: clubName, $options: 'i' } });
+        if (clubDiscordID) mongoOptions.$or.push({ discord: clubDiscordID });
+```
+This checks if any of the variables `documentID`, `clubName`, `clubDiscordID` is `defined` and if they are `push` it into `mongoOptions`.
+***
+```javascript
+        // Check if guild Exists from provided options.
+        const guildExist = await mongoCertificate.findOne(mongoOptions).select('name discord description joinworld requirements representatives');
+```
+This checks if the information provided in `mongoOptions` given corresponds with an exisitng Club Certificate's attribute and data.
+***
+```javascript
+         // Empty reponse with status 200 when 'guildExist' is not found.
+        if (!guildExist) return res.status(200).json();
+```
+This checks if the guild doesnt exist `if (!guildExist)` and if the guild does not exist, it will return an error that the guild is not found `return res.status(200).json()`.
+***
+```javascript
+        // Reponse with status 200 with the document object for the guild.
+        res.status(200).json(guildExist);
+```
+This sends the response with a success of finding the Guild Certificate and along with the data as well.
 </details>
 
+
 ### [PATCH Method](https://github.com/Trove-Ethics-Alliance/API/blob/3b9b456a7e12ed5bc0564108ec29e91bf4c921e3/Routes/Restricted/Certification.js#L82)
+| To Update a Certificate Document int the MongoDB Database |
+| :--: |
 <details>
 
 ```javascript
@@ -179,6 +236,8 @@ router.patch('/certificate/guild', authJWT, async (req, res) => {
 </details>
 
 ### [DELETE Method](https://github.com/Trove-Ethics-Alliance/API/blob/3b9b456a7e12ed5bc0564108ec29e91bf4c921e3/Routes/Restricted/Certification.js#L108)
+| To Delete a Certificate Document in the MongoDB Database |
+| :--: |
 <details>
 
 ```javascript
